@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 
 	"github.com/exadrift/tools/buddy/internal/config"
@@ -32,6 +33,16 @@ func main() {
 
 	// Add the /client/ route with the prebuilt handler (for JS files)
 	customMux.Handle("/client/", http.StripPrefix("/client", prebuilt.Handler()))
+
+	// Add the /scenarios endpoint
+	customMux.HandleFunc("GET /scenarios", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		scenarios := persona.Get().List()
+		if err := json.NewEncoder(w).Encode(scenarios); err != nil {
+			http.Error(w, "Failed to encode scenarios", http.StatusInternalServerError)
+			return
+		}
+	})
 
 	// Set runner.App to our custom mux
 	runner.App = customMux

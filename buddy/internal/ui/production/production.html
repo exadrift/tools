@@ -103,6 +103,10 @@
             <label for="speaker">Speaker Output</label>
             <select id="speaker"><option value="">No devices found</option></select>
         </div>
+        <div class="control-group">
+            <label for="scenario">Scenario</label>
+            <select id="scenario"><option value="">Loading...</option></select>
+        </div>
         <button id="startBtn" onclick="startSession()">Start</button>
         <div id="status" class="status idle">Ready to start</div>
     </div>
@@ -203,6 +207,37 @@
                 });
         }
 
+        function loadScenarios() {
+            fetch(window.location.origin + "/scenarios")
+                .then(function(response) {
+                    if (!response.ok) {
+                        throw new Error("Failed to load scenarios: " + response.statusText);
+                    }
+                    return response.json();
+                })
+                .then(function(scenarios) {
+                    var scenarioSelect = document.getElementById("scenario");
+                    scenarioSelect.innerHTML = "";
+
+                    if (scenarios.length === 0) {
+                        scenarioSelect.innerHTML = '<option value="">No scenarios available</option>';
+                        return;
+                    }
+
+                    scenarios.forEach(function(scenario) {
+                        var option = document.createElement("option");
+                        option.value = scenario;
+                        option.text = scenario;
+                        scenarioSelect.appendChild(option);
+                    });
+                })
+                .catch(function(error) {
+                    console.error("Error loading scenarios:", error);
+                    var scenarioSelect = document.getElementById("scenario");
+                    scenarioSelect.innerHTML = '<option value="">Error loading scenarios</option>';
+                });
+        }
+
         function setStatus(message, type) {
             var statusEl = document.getElementById("status");
             statusEl.textContent = message;
@@ -223,11 +258,18 @@
             document.getElementById("startBtn").disabled = true;
 
             try {
+                // Get the selected scenario
+                var scenarioSelect = document.getElementById("scenario");
+                var selectedScenario = scenarioSelect.value;
+
                 // First, get ICE server configuration from the backend
                 var startResponse = await fetch(window.location.origin + "/start", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ transport: "webrtc" })
+                    body: JSON.stringify({
+                        transport: "webrtc",
+                        body: selectedScenario ? { scenario: selectedScenario } : null
+                    })
                 });
 
                 if (!startResponse.ok) {
@@ -347,12 +389,14 @@
             setStatus("Session ended", "idle");
         }
 
-        // Load devices on page load
+        // Load devices and scenarios on page load
         loadDevices();
+        loadScenarios();
 
         // Expose functions globally
         window.startSession = startSession;
         window.stopSession = stopSession;
+        window.loadScenarios = loadScenarios;
     </script>
 </body>
 </html>

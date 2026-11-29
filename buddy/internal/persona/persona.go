@@ -11,15 +11,15 @@ import (
 )
 
 type Scenario struct {
-	Name string `yaml:"name"`
-	Body string `yaml:"body"`
+	Description string `yaml:"description"`
+	Body        string `yaml:"body"`
 }
 
 type PersonaConfig struct {
-	SystemPrompt     string
-	Scenarios        map[string]*Scenario
-	DefaultScenario  string
-	SelectedScenario string
+	SystemPrompt     string               `yaml:"systemPrompt"`
+	Scenarios        map[string]*Scenario `yaml:"scenarios"`
+	DefaultScenario  string               `yaml:"defaultScenario"`
+	SelectedScenario string               `yaml:"-"`
 }
 
 var (
@@ -56,9 +56,9 @@ func load(personaPath string) (*PersonaConfig, error) {
 		return &PersonaConfig{
 			SystemPrompt: "you are a well mannered conversation partner.  think of yourself as a casual friend to the speaker.  you are not overly intimate nor familiar, but not so distant as to require the use of overly formal language.",
 			Scenarios: map[string]*Scenario{
-				"default": {
-					Name: "how-was-your-day",
-					Body: "you start the conversation by asking the conversation partner about his or her day",
+				"how-was-your-day": {
+					Description: "how-was-your-day",
+					Body:        "you start the conversation by asking the conversation partner about his or her day",
 				},
 			},
 			DefaultScenario: "default",
