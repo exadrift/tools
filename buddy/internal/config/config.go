@@ -7,13 +7,12 @@ import (
 )
 
 type appConfig struct {
-	OPENAI_ENDPOINT      string `env:"BUDDY_OPENAI_ENDPOINT" default:"localhost:8081"`
-	OPENAI_API_KEY       string `env:"BUDDY_OPENAI_API_KEY"`
-	OPENAI_MODEL         string `env:"BUDDY_OPENAI_MODEL"`
-	WHISPER_ENDPOINT     string `env:"BUDDY_WHISPER_ENDPOINT" default:"localhost:8082"`
-	KOKORO_ENDPOINT      string `env:"BUDDY_KOKORO_ENDPOINT" default:"localhost:8083"`
-	KOKORO_DEFAULT_VOICE string `env:"BUDDY_KOKORO_DEFAULT_VOICE" default:"jm_kumo"`
-	DEFAULT_PROMPT       string `env:"BUDDY_DEFAULT_PROMPT" default:""`
+	OPENAI_ENDPOINT    string `env:"BUDDY_OPENAI_ENDPOINT" default:"localhost:8081"`
+	OPENAI_API_KEY     string `env:"BUDDY_OPENAI_API_KEY"`
+	CONVERSATION_MODEL string `env:"BUDDY_CONVERSATION_MODEL" default:"qwen3-conversation"`
+	TTS_MODEL          string `env:"BUDDY_TTS_MODEL" default:"qwen3-tts"`
+	STT_MODEL          string `env:"BUDDY_STT_MODEL" default:"qwen3-asr"`
+	PERSONA_PATH       string `env:"BUDDY_PERSONA_PATH" default:""`
 }
 
 var (

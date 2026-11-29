@@ -113,6 +113,17 @@ github.com/go-playground/universal-translator
 # github.com/go-playground/validator/v10 v10.30.6
 ## explicit; go 1.26.0
 github.com/go-playground/validator/v10
+# github.com/goccy/go-yaml v1.19.2
+## explicit; go 1.21.0
+github.com/goccy/go-yaml
+github.com/goccy/go-yaml/ast
+github.com/goccy/go-yaml/internal/errors
+github.com/goccy/go-yaml/internal/format
+github.com/goccy/go-yaml/lexer
+github.com/goccy/go-yaml/parser
+github.com/goccy/go-yaml/printer
+github.com/goccy/go-yaml/scanner
+github.com/goccy/go-yaml/token
 # github.com/gojargo/jargo v0.6.1
 ## explicit; go 1.27
 github.com/gojargo/jargo/adapter
@@ -149,11 +160,9 @@ github.com/gojargo/jargo/processor
 github.com/gojargo/jargo/processor/aggregators
 github.com/gojargo/jargo/processor/rtvi
 github.com/gojargo/jargo/processor/turns
-github.com/gojargo/jargo/provider/kokoro
 github.com/gojargo/jargo/provider/openai/chat
 github.com/gojargo/jargo/provider/openai/internal/apierror
 github.com/gojargo/jargo/provider/openai/internal/sdkretry
-github.com/gojargo/jargo/provider/whispercpp
 github.com/gojargo/jargo/registry
 github.com/gojargo/jargo/runner
 github.com/gojargo/jargo/service

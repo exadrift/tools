@@ -5,16 +5,15 @@ import (
 	"net/http"
 
 	"github.com/exadrift/tools/buddy/internal/config"
+	"github.com/exadrift/tools/buddy/internal/persona"
 	"github.com/exadrift/tools/buddy/internal/ui"
+	"github.com/gojargo/jargo-web/prebuilt"
 	"github.com/gojargo/jargo/frames"
 	"github.com/gojargo/jargo/pipeline"
 	"github.com/gojargo/jargo/processor/aggregators"
-	"github.com/gojargo/jargo/provider/kokoro"
 	"github.com/gojargo/jargo/provider/openai/chat"
-	"github.com/gojargo/jargo/provider/whispercpp"
 	"github.com/gojargo/jargo/runner"
 	"github.com/gojargo/jargo/transport"
-	"github.com/gojargo/jargo-web/prebuilt"
 )
 
 func main() {
@@ -63,25 +62,29 @@ func createWorker(ctx context.Context, args runner.Arguments) (*pipeline.Worker,
 		return nil, err
 	}
 
-	sttProvider := whispercpp.NewSTT(whispercpp.Config{
-		BaseURL:    cfg.WHISPER_ENDPOINT,
-		SampleRate: 16000,
-		Language:   "",
+	sttProvider := chat.NewSTT(chat.STTConfig{
+		BaseURL: cfg.OPENAI_ENDPOINT,
+		Model:   cfg.STT_MODEL,
 	})
 
-	ttsProvider := kokoro.NewTTS(kokoro.Config{
-		BaseURL: cfg.KOKORO_ENDPOINT,
-		Voice:   cfg.KOKORO_DEFAULT_VOICE,
-	})
+	ttsProvider := chat.NewCompatTTS(
+		"llama-swap",
+		cfg.OPENAI_ENDPOINT,
+		cfg.TTS_MODEL,
+		"default",
+		chat.TTSConfig{
+			APIKey: "dummy",
+		},
+	)
 
 	llmProvider := chat.NewLLM(chat.LLMConfig{
 		BaseURL: cfg.OPENAI_ENDPOINT,
 		APIKey:  cfg.OPENAI_API_KEY,
-		Model:   cfg.OPENAI_MODEL,
+		Model:   cfg.CONVERSATION_MODEL,
 	})
 
 	aggregator := aggregators.New(
-		frames.NewLLMContext(cfg.DEFAULT_PROMPT),
+		frames.NewLLMContext(persona.Get().GetIntroPrompt()),
 	)
 
 	pipe := pipeline.New(
