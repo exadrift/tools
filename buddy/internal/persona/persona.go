@@ -2,6 +2,7 @@ package persona
 
 import (
 	"os"
+	"slices"
 	"strings"
 	"sync"
 
@@ -9,9 +10,14 @@ import (
 	"github.com/goccy/go-yaml"
 )
 
+type Scenario struct {
+	Name string `yaml:"name"`
+	Body string `yaml:"body"`
+}
+
 type PersonaConfig struct {
 	SystemPrompt     string
-	Scenarios        map[string]string
+	Scenarios        map[string]*Scenario
 	DefaultScenario  string
 	SelectedScenario string
 }
@@ -29,20 +35,33 @@ func (p *PersonaConfig) GetIntroPrompt() string {
 	}
 
 	scenario := p.Scenarios[selectedScenario]
-	if len(scenario) > 0 {
-		prompts = append(prompts, scenario)
-	}
+	prompts = append(prompts, scenario.Body)
 
 	return strings.Join(prompts, "\n\n")
+}
+
+func (p *PersonaConfig) List() []string {
+	var keys []string
+	for key := range p.Scenarios {
+		keys = append(keys, key)
+	}
+
+	slices.Sort(keys)
+
+	return keys
 }
 
 func load(personaPath string) (*PersonaConfig, error) {
 	if personaPath == "" {
 		return &PersonaConfig{
 			SystemPrompt: "you are a well mannered conversation partner.  think of yourself as a casual friend to the speaker.  you are not overly intimate nor familiar, but not so distant as to require the use of overly formal language.",
-			Scenarios: map[string]string{
-				"Default": "",
+			Scenarios: map[string]*Scenario{
+				"default": {
+					Name: "how-was-your-day",
+					Body: "you start the conversation by asking the conversation partner about his or her day",
+				},
 			},
+			DefaultScenario: "default",
 		}, nil
 	}
 
