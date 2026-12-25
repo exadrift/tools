@@ -108,19 +108,31 @@ func create(path string) error {
 	if err != nil {
 		return fmt.Errorf("creating config file %s: %w", path, err)
 	}
-	defer f.Close()
 
-	// os.OpenFile is subject to umask, so enforce the permissions explicitly.
-	if err := f.Chmod(filePerm); err != nil {
-		return fmt.Errorf("setting permissions on %s: %w", path, err)
-	}
+	// Run the write steps in a closure so the file is always closed below,
+	// even when one of them fails.
+	writeErr := func() error {
+		// os.OpenFile is subject to umask, so enforce the permissions
+		// explicitly.
+		if err := f.Chmod(filePerm); err != nil {
+			return fmt.Errorf("setting permissions on %s: %w", path, err)
+		}
+		data, err := json.MarshalIndent(&Config{}, "", "  ")
+		if err != nil {
+			return fmt.Errorf("encoding config: %w", err)
+		}
+		if _, err := f.Write(append(data, '\n')); err != nil {
+			return fmt.Errorf("writing config file %s: %w", path, err)
+		}
+		return nil
+	}()
 
-	data, err := json.MarshalIndent(&Config{}, "", "  ")
-	if err != nil {
-		return fmt.Errorf("encoding config: %w", err)
+	closeErr := f.Close()
+	if writeErr != nil {
+		return writeErr
 	}
-	if _, err := f.Write(append(data, '\n')); err != nil {
-		return fmt.Errorf("writing config file %s: %w", path, err)
+	if closeErr != nil {
+		return fmt.Errorf("closing config file %s: %w", path, closeErr)
 	}
 	return nil
 }

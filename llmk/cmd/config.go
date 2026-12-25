@@ -65,11 +65,13 @@ func editorCommand() string {
 func warnIfInvalidJSON(cmd *cobra.Command, path string) {
 	data, err := os.ReadFile(path)
 	if err != nil {
-		fmt.Fprintf(cmd.ErrOrStderr(), "llmk: warning: could not read %s: %v\n", path, err)
+		// The warning is best-effort; a failed stderr write is not worth
+		// failing the command over.
+		_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "llmk: warning: could not read %s: %v\n", path, err)
 		return
 	}
 	if err := json.Unmarshal(data, &config.Config{}); err != nil {
-		fmt.Fprintf(cmd.ErrOrStderr(), "llmk: warning: %s is not valid JSON: %v\n", path, err)
+		_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "llmk: warning: %s is not valid JSON: %v\n", path, err)
 	}
 }
 
@@ -88,12 +90,19 @@ func NewConfigShowCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			fmt.Fprintf(cmd.OutOrStdout(), "config file: %s\n", path)
-			fmt.Fprintf(cmd.OutOrStdout(), "api_base_url: %s\n", orUnset(cfg.APIBaseURL))
-			fmt.Fprintf(cmd.OutOrStdout(), "api_key: %s\n", orUnset(cfg.APIKey))
-			fmt.Fprintf(cmd.OutOrStdout(), "chat_model: %s\n", orUnset(cfg.ChatModel))
-			fmt.Fprintf(cmd.OutOrStdout(), "default_language: %s\n", orUnset(cfg.DefaultLanguage))
-			return nil
+			_, err = fmt.Fprintf(cmd.OutOrStdout(),
+				"config file: %s\n"+
+					"api_base_url: %s\n"+
+					"api_key: %s\n"+
+					"chat_model: %s\n"+
+					"default_language: %s\n",
+				path,
+				orUnset(cfg.APIBaseURL),
+				orUnset(cfg.APIKey),
+				orUnset(cfg.ChatModel),
+				orUnset(cfg.DefaultLanguage),
+			)
+			return err
 		},
 	}
 }

@@ -34,7 +34,9 @@ func NewTranslateCmd(deps *rootDeps) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			fmt.Fprintln(cmd.OutOrStdout(), translated)
+			if _, err := fmt.Fprintln(cmd.OutOrStdout(), translated); err != nil {
+				return err
+			}
 			return nil
 		},
 	}
